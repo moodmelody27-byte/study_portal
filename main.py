@@ -319,7 +319,6 @@ def add_custom_batch(payload: dict):
 
 
 def fetch_subject_lectures(batch_id: str, subject_slug: str, token_override: str | None = None):
-    """Fetch recent lectures for a subject using curl-cffi."""
     url = f"{PW_BASE}/v2/batches/{batch_id}/subject/{subject_slug}/contents?page=1&contentType=videos"
     try:
         resp = requests.get(
@@ -428,7 +427,6 @@ def fetch_pw_live_batches(token_override: str | None = None):
 
 @app.get("/api/batches")
 def get_my_batches():
-    """Fetch purchased PW batches if PW_TOKEN is configured, along with custom batches."""
     custom = load_custom_batches()
     live_batches = fetch_pw_live_batches()
     return {"batches": live_batches, "custom_batches": custom}
@@ -436,7 +434,6 @@ def get_my_batches():
 
 @app.get("/api/pw/live-batches")
 def get_pw_live_batches_endpoint(token: str = ""):
-    """Fetch PW batches on demand using env PW_TOKEN or optional token query."""
     clean_token = token.strip() or None
     batches = fetch_pw_live_batches(clean_token)
     if batches:
@@ -845,29 +842,3 @@ def serve_platform_slug(platform_slug: str):
     if platform_slug in PLATFORMS:
         return FileResponse(os.path.join(BASE_DIR, "platform.html"))
     return FileResponse(os.path.join(BASE_DIR, "index.html"))
-@app.get("/api/pw/debug")
-def pw_debug(token: str = ""):
-    active_token = (token or os.environ.get("PW_TOKEN") or PW_TOKEN or "").strip()
-    if not active_token:
-        return {"has_token": False, "detail": "PW_TOKEN is empty in environment"}
-
-    url = f"{PW_BASE}/v3/batches/my-batches?mode=1&limit=20&page=1"
-    try:
-        resp = requests.get(
-            url,
-            headers=pw_headers(active_token),
-            timeout=15,
-            impersonate="chrome120",
-            proxies=PROXIES,
-        )
-        return {
-            "has_token": True,
-            "token_len": len(active_token),
-            "status_code": resp.status_code,
-            "body_preview": resp.text[:250],
-        }
-    except Exception as exc:
-        return {
-            "has_token": True,
-            "error": str(exc),
-        }
