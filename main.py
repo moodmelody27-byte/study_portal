@@ -845,3 +845,29 @@ def serve_platform_slug(platform_slug: str):
     if platform_slug in PLATFORMS:
         return FileResponse(os.path.join(BASE_DIR, "platform.html"))
     return FileResponse(os.path.join(BASE_DIR, "index.html"))
+@app.get("/api/pw/debug")
+def pw_debug(token: str = ""):
+    active_token = (token or os.environ.get("PW_TOKEN") or PW_TOKEN or "").strip()
+    if not active_token:
+        return {"has_token": False, "detail": "PW_TOKEN is empty in environment"}
+
+    url = f"{PW_BASE}/v3/batches/my-batches?mode=1&limit=20&page=1"
+    try:
+        resp = requests.get(
+            url,
+            headers=pw_headers(active_token),
+            timeout=15,
+            impersonate="chrome120",
+            proxies=PROXIES,
+        )
+        return {
+            "has_token": True,
+            "token_len": len(active_token),
+            "status_code": resp.status_code,
+            "body_preview": resp.text[:250],
+        }
+    except Exception as exc:
+        return {
+            "has_token": True,
+            "error": str(exc),
+        }
