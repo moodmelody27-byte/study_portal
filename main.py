@@ -108,9 +108,10 @@ PLATFORMS = [
 ]
 
 
-def pw_headers():
+def pw_headers(token_override: str | None = None):
+    active_token = (token_override or os.environ.get("PW_TOKEN") or PW_TOKEN or "").strip()
     return {
-        "Authorization": f"Bearer {PW_TOKEN}",
+        "Authorization": f"Bearer {active_token}",
         "Client-Id": "5eb393ee95fab7468a79d189",
         "Client-Type": "WEB",
         "Client-Version": "1.0.1",
@@ -170,11 +171,7 @@ def put_admin_config(payload: dict, x_admin_key: str | None = Header(default=Non
 
     env_key = os.environ.get("ADMIN_SECRET_KEY", "").strip()
     current_key = str(cfg.get("admin_secret_key", "")).strip()
-    if (
-        "admin_secret_key" in payload
-        and not env_key
-        and not current_key
-    ):
+    if "admin_secret_key" in payload and not env_key and not current_key:
         cfg["admin_secret_key"] = str(payload.get("admin_secret_key") or "").strip()
 
     env_pw = os.environ.get("ADMIN_PASSWORD", "").strip()
@@ -321,57 +318,28 @@ def add_custom_batch(payload: dict):
     return record
 
 
-@app.get("/api/batches")
-def get_my_batches():
-    """Fetch all purchased batches for the token."""
-    custom = load_custom_batches()
-    url = f"{PW_BASE}/v3/batches/my-batches?mode=1&limit=20&page=1"
-    try:
-        resp = requests.get(url, headers=pw_headers(), timeout=15, impersonate="chrome120", proxies=PROXIES)
-        if resp.status_code != 200:
-            return {"batches": [], "custom_batches": custom}
-    except Exception:
-        return {"batches": [], "custom_batches": custom}
-    raw_batches = resp.json().get("data", [])
-    formatted = []
-
-    for b in raw_batches:
-        batch_id = b.get("_id")
-        subjects_dict = {}
-
-        # Fetch subjects inside each batch
-        sub_url = f"{PW_BASE}/v3/batches/{batch_id}/details"
-        sub_resp = requests.get(sub_url, headers=pw_headers(), timeout=15, impersonate="chrome120", proxies=PROXIES)
-        if sub_resp.status_code == 200:
-            sub_data = sub_resp.json().get("data", {})
-            for s in sub_data.get("subjects", []):
-                sub_name = s.get("subject", "General")
-                sub_slug = s.get("slug") or s.get("_id")
-                subjects_dict[sub_name] = fetch_subject_lectures(batch_id, sub_slug)
-
-        formatted.append({
-            "id": batch_id,
-            "title": b.get("name", "Untitled Batch"),
-            "tag": b.get("exam", ["PW Batch"])[0] if isinstance(b.get("exam"), list) and b.get("exam") else "PW Batch",
-            "subjects": subjects_dict or {"Info": []},
-        })
-
-    return {"batches": formatted, "custom_batches": custom}
-
-
-def fetch_subject_lectures(batch_id: str, subject_slug: str):
-    """Fetch recent lectures for a subject."""
+def fetch_subject_lectures(batch_id: str, subject_slug: str, token_override: str | None = None):
+    """Fetch recent lectures for a subject using curl-cffi."""
     url = f"{PW_BASE}/v2/batches/{batch_id}/subject/{subject_slug}/contents?page=1&contentType=videos"
-    resp = requests.get(url, headers=pw_headers(), timeout=15, impersonate="chrome120", proxies=PROXIES)
-    if resp.status_code != 200:
+    try:
+        resp = requests.get(
+            url,
+            headers=pw_headers(token_override),
+            timeout=15,
+            impersonate="chrome120",
+            proxies=PROXIES,
+        )
+        if resp.status_code != 200:
+            return []
+        payload = resp.json()
+    except Exception:
         return []
 
     lectures = []
-    for item in resp.json().get("data", [])[:15]:  # Limit to 15 latest lectures per subject for speed
+    for item in (payload.get("data") or [])[:15]:
         video_details = item.get("videoDetails") or {}
         stream_url = item.get("url") or video_details.get("videoUrl") or ""
 
-        # Extract PDF note if available
         pdf_url = ""
         homework = item.get("homeworkIds") or []
         if homework and isinstance(homework, list):
@@ -390,6 +358,96 @@ def fetch_subject_lectures(batch_id: str, subject_slug: str):
                 "pdf_url": pdf_url,
             })
     return lectures
+
+
+def fetch_pw_live_batches(token_override: str | None = None):
+    active_token = (token_override or os.environ.get("PW_TOKEN") or PW_TOKEN or "").strip()
+    if not active_token:
+        return []
+
+    url = f"{PW_BASE}/v3/batches/my-batches?mode=1&limit=20&page=1"
+    try:
+        resp = requests.get(
+            url,
+            headers=pw_headers(active_token),
+            timeout=15,
+            impersonate="chrome120",
+            proxies=PROXIES,
+        )
+        if resp.status_code != 200:
+            return []
+        raw_batches = resp.json().get("data") or []
+    except Exception:
+        return []
+
+    formatted = []
+    for b in raw_batches:
+        batch_id = b.get("_id")
+        if not batch_id:
+            continue
+        subjects_dict = {}
+        total_lectures = 0
+
+        sub_url = f"{PW_BASE}/v3/batches/{batch_id}/details"
+        try:
+            sub_resp = requests.get(
+                sub_url,
+                headers=pw_headers(active_token),
+                timeout=15,
+                impersonate="chrome120",
+                proxies=PROXIES,
+            )
+            if sub_resp.status_code == 200:
+                sub_data = sub_resp.json().get("data") or {}
+                for s in sub_data.get("subjects") or []:
+                    sub_name = s.get("subject") or s.get("name") or "General"
+                    sub_slug = s.get("slug") or s.get("_id")
+                    lec_list = fetch_subject_lectures(batch_id, sub_slug, active_token) if sub_slug else []
+                    subjects_dict[sub_name] = lec_list
+                    total_lectures += len(lec_list)
+        except Exception:
+            pass
+
+        exams = b.get("exam")
+        tag = exams[0] if isinstance(exams, list) and exams else "PW Batch"
+        sub_names = ", ".join(subjects_dict.keys()) if subjects_dict else "General"
+
+        formatted.append({
+            "id": batch_id,
+            "name": b.get("name", "Untitled Batch"),
+            "title": b.get("name", "Untitled Batch"),
+            "category": tag,
+            "tag": tag,
+            "subjects_list": sub_names,
+            "lecturesCount": f"{total_lectures} Lectures" if total_lectures else "Live Sync",
+            "subjects": subjects_dict or {"Info": []},
+        })
+
+    return formatted
+
+
+@app.get("/api/batches")
+def get_my_batches():
+    """Fetch purchased PW batches if PW_TOKEN is configured, along with custom batches."""
+    custom = load_custom_batches()
+    live_batches = fetch_pw_live_batches()
+    return {"batches": live_batches, "custom_batches": custom}
+
+
+@app.get("/api/pw/live-batches")
+def get_pw_live_batches_endpoint(token: str = ""):
+    """Fetch PW batches on demand using env PW_TOKEN or optional token query."""
+    clean_token = token.strip() or None
+    batches = fetch_pw_live_batches(clean_token)
+    if batches:
+        return {"source": "pw_api", "batches": batches}
+
+    fallback_batches = load_study_content().get("batches", [])
+    return {
+        "source": "fallback",
+        "batches": fallback_batches,
+        "note": "Set valid PW_TOKEN in environment to load live PW batches.",
+    }
 
 
 ANNOUNCEMENT_ICONS = {
@@ -673,15 +731,12 @@ def save_donations(items):
 
 @app.get("/api/study/batches")
 def get_study_batches():
-    """Get all batches with study content structure."""
     content = load_study_content()
-    batches = content.get("batches", [])
-    return {"batches": batches}
+    return {"batches": content.get("batches", [])}
 
 
 @app.get("/api/study/offerings")
 def get_study_offerings(batch_id: str = ""):
-    """Get offerings for a specific batch."""
     content = load_study_content()
     offerings = content.get("offerings", {})
     if batch_id:
@@ -691,7 +746,6 @@ def get_study_offerings(batch_id: str = ""):
 
 @app.get("/api/study/weekly-schedule")
 def get_weekly_schedule(batch_id: str = ""):
-    """Get weekly schedule for a batch."""
     content = load_study_content()
     schedules = content.get("weekly_schedules", {})
     if batch_id:
@@ -701,7 +755,6 @@ def get_weekly_schedule(batch_id: str = ""):
 
 @app.get("/api/study/subjects")
 def get_study_subjects(batch_id: str = ""):
-    """Get subjects for a specific batch."""
     content = load_study_content()
     subjects = content.get("subjects", {})
     if batch_id:
@@ -711,7 +764,6 @@ def get_study_subjects(batch_id: str = ""):
 
 @app.get("/api/study/chapters")
 def get_study_chapters(subject_id: str = ""):
-    """Get chapters for a specific subject."""
     content = load_study_content()
     chapters = content.get("chapters", {})
     if subject_id:
@@ -721,7 +773,6 @@ def get_study_chapters(subject_id: str = ""):
 
 @app.get("/api/study/lectures")
 def get_study_lectures(chapter_id: str = ""):
-    """Get lectures for a specific chapter."""
     content = load_study_content()
     lectures = content.get("lectures", {})
     if chapter_id:
@@ -731,7 +782,6 @@ def get_study_lectures(chapter_id: str = ""):
 
 @app.post("/api/tokens/donate", status_code=201)
 def donate_tokens(payload: dict):
-    """Record a token donation with phone number."""
     phone = str(payload.get("phone") or payload.get("mobile") or "").strip()
     token = str(payload.get("token") or "").strip()
     batch_name = str(payload.get("batch_name") or "").strip()
@@ -756,7 +806,6 @@ def donate_tokens(payload: dict):
 
 @app.get("/api/admin/donations")
 def get_admin_donations(x_admin_key: str | None = Header(default=None), x_admin_password: str | None = Header(default=None)):
-    """Get all token donations (admin only)."""
     require_admin_full(x_admin_key, x_admin_password)
     items = load_donations()
     return {"donations": items, "count": len(items)}
