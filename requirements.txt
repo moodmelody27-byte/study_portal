@@ -1,6 +1,7 @@
-﻿fastapi
-uvicorn
+﻿fastapi==0.115.6
+uvicorn[standard]
+curl-cffi
 pydantic
 httpx
 python-multipart
-curl-cffi
+
