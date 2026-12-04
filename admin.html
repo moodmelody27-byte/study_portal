@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Genius Hub ⚡ | Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #0b0708;
+      --bg-card: rgba(24, 14, 16, 0.88);
+      --bg-field: #0d0708;
+      --border-subtle: rgba(250, 204, 21, 0.2);
+      --red-main: #e11d48;
+      --yellow-main: #facc15;
+      --yellow-warm: #f59e0b;
+      --text-primary: #fffdf7;
+      --text-muted: #c4b3b6;
+      --grid-line: rgba(250, 204, 21, 0.09);
+      --glow-a: rgba(225, 29, 72, 0.12);
+      --glow-b: rgba(250, 204, 21, 0.04);
+      --glow-c: rgba(11, 7, 8, 0.12);
+      --success: #4ade80;
+      --danger: #f87171;
+    }
+
+    body.light-mode {
+      --bg-dark: #ffffff;
+      --bg-card: rgba(255, 251, 238, 0.96);
+      --bg-field: #fffbeb;
+      --border-subtle: rgba(180, 83, 9, 0.22);
+      --text-primary: #1a090c;
+      --text-muted: #574145;
+      --grid-line: rgba(185, 28, 28, 0.09);
+      --glow-a: rgba(250, 204, 21, 0.14);
+      --glow-b: rgba(225, 29, 72, 0.05);
+      --glow-c: rgba(255, 255, 255, 0.7);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 10%, var(--glow-a), transparent 45%),
+        radial-gradient(circle at 85% 20%, var(--glow-b), transparent 40%),
+        radial-gradient(circle at 50% 100%, var(--glow-c), transparent 50%);
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 20px 80px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 26px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 2px solid var(--border-subtle);
+      background: var(--bg-card);
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title span { color: var(--yellow-main); }
+    body.light-mode .brand-title span { color: var(--red-main); }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .btn-theme-toggle {
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      white-space: nowrap;
+      transition: transform 0.18s ease;
+    }
+
+    .btn-theme-toggle:hover { transform: translateY(-2px); }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(6px);
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card h2 .dot { color: var(--red-main); }
+    body.light-mode .card h2 .dot { color: var(--yellow-main); }
+
+    .card .card-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-group.full { grid-column: 1 / -1; }
+
+    .field-group label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .field-group input[type="text"],
+    .field-group input[type="url"],
+    .field-group input[type="number"],
+    .field-group input[type="password"],
+    .field-group textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-field);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field-group input:focus,
+    .field-group textarea:focus {
+      border-color: var(--red-main);
+      box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.15);
+    }
+
+    .field-group textarea { resize: vertical; min-height: 70px; }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .check-row input { width: 18px; height: 18px; accent-color: var(--red-main); cursor: pointer; }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      padding: 11px 22px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--red-main), #be123c);
+      color: #fff;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover { transform: translateY(-2px); opacity: 0.95; }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      padding: 11px 22px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-field);
+      color: var(--text-primary);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-secondary:hover { transform: translateY(-2px); }
+    .btn-secondary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .btn-danger {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(248, 113, 113, 0.5);
+      background: transparent;
+      color: var(--danger);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger:hover { background: rgba(248, 113, 113, 0.12); }
+
+    .feedback {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: rgba(74, 222, 128, 0.12); border: 1px solid rgba(74, 222, 128, 0.4); color: var(--success); }
+    .feedback.err { background: rgba(248, 113, 113, 0.12); border: 1px solid rgba(248, 113, 113, 0.4); color: var(--danger); }
+
+    .shortener-row {
+      display: grid;
+      grid-template-columns: 1.1fr 1.2fr 1.6fr auto;
+      gap: 10px;
+      align-items: end;
+      padding: 12px;
+      border: 1px dashed var(--border-subtle);
+      border-radius: 14px;
+      margin-bottom: 10px;
+    }
+
+    .shortener-row .field-group input { padding: 9px 11px; font-size: 0.82rem; }
+
+    .btn-upload {
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-field);
+      color: var(--text-primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-upload:hover { border-color: var(--red-main); }
+    #cpImageFile { display: none; }
+
+    .tokens-toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: end;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .tokens-toolbar .field-group { min-width: 240px; flex: 1; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    th {
+      background: rgba(225, 29, 72, 0.08);
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: 0.7rem;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(250, 204, 21, 0.05); }
+
+    .mono { font-family: 'Courier New', monospace; font-size: 0.78rem; }
+    .status-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: rgba(250, 204, 21, 0.15);
+      border: 1px solid var(--border-subtle);
+    }
+    .ann-admin-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      margin-bottom: 8px;
+      background: var(--bg-field);
+    }
+
+    .ann-admin-item .ann-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      background: linear-gradient(135deg, rgba(225,29,72,0.18), rgba(250,204,21,0.14));
+      border: 1px solid var(--border-subtle);
+    }
+
+    .ann-admin-item .ann-info { flex: 1; min-width: 0; }
+    .ann-admin-item .ann-title { font-size: 0.85rem; font-weight: 800; }
+    .ann-admin-item .ann-msg { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .ann-admin-item .ann-meta { font-size: 0.7rem; color: var(--text-muted); margin-top: 4px; font-weight: 600; }
+
+    .empty-note { padding: 22px; text-align: center; color: var(--text-muted); font-size: 0.85rem; }
+
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-dark);
+      padding: 20px;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 26px;
+      backdrop-filter: blur(6px);
+    }
+
+    .lock-card h1 { font-size: 1.2rem; font-weight: 800; text-align: center; margin-bottom: 4px; }
+    .lock-card h1 span { color: var(--yellow-main); }
+    body.light-mode .lock-card h1 span { color: var(--red-main); }
+    .lock-card .lock-sub { text-align: center; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 18px; }
+
+    @media (max-width: 640px) {
+      .shortener-row { grid-template-columns: 1fr; }
+      .card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="bg-grid"></div>
+
+  <div class="lock-screen" id="adminLock">
+    <div class="lock-card">
+      <h1>GENIUS <span>HUB</span> ⚡ Admin</h1>
+      <p class="lock-sub">Enter your Admin Secret Key and Admin Password to continue.</p>
+      <div class="field-group">
+        <label for="lkKey">Admin Secret Key</label>
+        <input type="password" id="lkKey" placeholder="x-admin-key" autocomplete="off" />
+      </div>
+      <div class="field-group">
+        <label for="lkPass">Admin Password</label>
+        <input type="password" id="lkPass" placeholder="Admin password" autocomplete="off" />
+      </div>
+      <button class="btn-primary" style="width:100%;" onclick="unlockAdmin()">🔓 Unlock Admin Panel</button>
+      <div class="feedback" id="lkFeedback"></div>
+    </div>
+  </div>
+
+  <div class="page">
+    <div class="topbar">
+      <div class="brand">
+        <img class="brand-logo" id="adminLogo" src="/logo.jpg" alt="Logo" />
+        <div>
+          <div class="brand-title">GENIUS <span>HUB</span> ⚡ Admin</div>
+          <div class="brand-sub">Site, Channel & Link Shortener Controls</div>
+        </div>
+      </div>
+      <button class="btn-theme-toggle" id="themeToggleBtn" onclick="toggleThemeMode()">☀️ White Mode</button>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot">🔐</span> Admin Access</h2>
+      <p class="card-sub">Enter your Admin Secret Key once — it is sent as the <span class="mono">x-admin-key</span> header on every admin API call.</p>
+      <div class="field-grid">
+        <div class="field-group full">
+          <label for="adminKey">Admin Secret Key (x-admin-key)</label>
+          <input type="password" id="adminKey" placeholder="Paste admin secret key..." autocomplete="off" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="loadConfig()">🔄 Load Config</button>
+        <button class="btn-primary" onclick="saveConfig()">💾 Save Config</button>
+        <button class="btn-secondary" onclick="clearSavedKey()">🗑️ Clear Saved Key</button>
+      </div>
+      <div class="feedback" id="configFeedback"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot">🌐</span> Site &amp; Channel Settings</h2>
+      <p class="card-sub">Controls what visitors see across Genius Hub pages.</p>
+      <div class="field-grid">
+        <div class="field-group">
+          <label for="logoUrl">Logo URL</label>
+          <input type="text" id="logoUrl" value="/logo.jpg" />
+        </div>
+        <div class="field-group">
+          <label for="telegramUrl">Telegram Channel URL</label>
+          <input type="url" id="telegramUrl" value="https://t.me/genius_hub_official_01" />
+        </div>
+        <div class="field-group">
+          <label for="whatsappUrl">WhatsApp Channel URL</label>
+          <input type="url" id="whatsappUrl" value="https://whatsapp.com/channel/0029Vb6US0KGzzKZNTxQBW1f" />
+        </div>
+        <div class="field-group">
+          <label for="developerUrl">Contact Developer URL</label>
+          <input type="text" id="developerUrl" placeholder="https://t.me/your_username" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot">🔗</span> Link Shortener Controls</h2>
+      <p class="card-sub">Manage shortener providers and redirect session behaviour.</p>
+      <div class="field-grid">
+        <div class="field-group">
+          <label for="activeShortenerId">Active Shortener ID</label>
+          <input type="text" id="activeShortenerId" placeholder="e.g. short1" />
+        </div>
+        <div class="field-group">
+          <label for="sessionTtl">Session TTL (seconds)</label>
+          <input type="number" id="sessionTtl" min="0" value="300" />
+        </div>
+        <div class="field-group">
+          <label for="minWait">Min Wait (seconds)</label>
+          <input type="number" id="minWait" min="0" value="5" />
+        </div>
+      </div>
+
+      <div style="margin-top: 18px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <label style="font-size:0.78rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px;">Shorteners</label>
+          <button class="btn-secondary" style="padding:8px 14px; font-size:0.78rem;" onclick="addShortenerRow()">＋ Add Shortener</button>
+        </div>
+        <div id="shortenersList"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot">🎟️</span> Tokens By Batch</h2>
+      <p class="card-sub">Filter donated tokens by batch name and inspect their status.</p>
+      <div class="tokens-toolbar">
+        <div class="field-group">
+          <label for="batchFilter">Batch Name Filter</label>
+          <input type="text" id="batchFilter" placeholder="e.g. Lakshya Class 12th" />
+        </div>
+        <button class="btn-primary" onclick="loadTokens()">📥 Load Tokens</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Batch Name</th>
+              <th>Platform</th>
+              <th>Token Preview</th>
+              <th>Status</th>
+              <th>Remaining (sec)</th>
+            </tr>
+          </thead>
+          <tbody id="tokensBody">
+            <tr><td colspan="6" class="empty-note">Click “Load Tokens” to fetch tokens.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="feedback" id="tokensFeedback"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot">👥</span> Community Post</h2>
+      <p class="card-sub">Create a community post with an image (upload or URL) and any link. Posts appear on the community page only when created.</p>
+      <div class="field-grid">
+        <div class="field-group">
+          <label for="cpLabel">Label / Title</label>
+          <input type="text" id="cpLabel" placeholder="e.g. New Year Study Camp" />
+        </div>
+        <div class="field-group">
+          <label for="cpLink">Link URL (any link)</label>
+          <input type="text" id="cpLink" placeholder="/platform or https://..." />
+        </div>
+        <div class="field-group full">
+          <label for="cpImageUrl">Image URL</label>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="cpImageUrl" placeholder="/uploads/... or https://..." style="flex:1;" />
+            <label class="btn-upload" for="cpImageFile" style="align-self:center;">⬆ Upload</label>
+            <input type="file" id="cpImageFile" accept=".jpg,.jpeg,.png,.webp,.gif" onchange="uploadCommunityImage(this)" />
+          </div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" onclick="postCommunityItem()">👥 Post to Community</button>
+        <button class="btn-secondary" onclick="loadCommunityPosts()">🔄 Refresh Posts</button>
+      </div>
+      <div class="feedback" id="cpFeedback"></div>
+
+      <div style="margin-top:18px;">
+        <label style="font-size:0.78rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.4px; display:block; margin-bottom:10px;">Published Community Posts</label>
+        <div id="commPostList"></div>
+      </div>
+    </div>
+
+    <footer style="text-align:center; color:var(--text-muted); font-size:0.78rem; margin-top:10px;">
+      Made with ❤️ by <strong>Genius Hub</strong> | Right to Education to All
+    </footer>
+  </div>
+
+  <script>
+    function applyTheme(mode) {
+      const isLight = mode === "light";
+      document.body.classList.toggle("light-mode", isLight);
+      document.getElementById("themeToggleBtn").innerText = isLight ? "🌙 Normal Mode" : "☀️ White Mode";
+      localStorage.setItem("gh_theme_mode", isLight ? "light" : "dark");
+    }
+
+    function toggleThemeMode() {
+      const next = document.body.classList.contains("light-mode") ? "dark" : "light";
+      applyTheme(next);
+    }
+
+    applyTheme(localStorage.getItem("gh_theme_mode") || "dark");
+
+    const adminKeyInput = document.getElementById("adminKey");
+    adminKeyInput.value = localStorage.getItem("gh_admin_key") || "";
+    adminKeyInput.addEventListener("change", () => {
+      localStorage.setItem("gh_admin_key", adminKeyInput.value.trim());
+    });
+
+    function clearSavedKey() {
+      localStorage.removeItem("gh_admin_key");
+      adminKeyInput.value = "";
+      showFeedback(document.getElementById("configFeedback"), "🗑️ Saved admin key cleared.", true);
+    }
+
+    function adminAuthHeaders() {
+      return {
+        "x-admin-key": adminKeyInput.value.trim(),
+        "x-admin-password": localStorage.getItem("gh_admin_password") || "",
+      };
+    }
+
+    function adminHeaders() {
+      return { ...adminAuthHeaders(), "Content-Type": "application/json" };
+    }
+
+    function unlockAdmin() {
+      const fb = document.getElementById("lkFeedback");
+      const key = document.getElementById("lkKey").value.trim();
+      const pass = document.getElementById("lkPass").value;
+      if (!key || !pass) {
+        showFeedback(fb, "⚠️ Enter both Admin Secret Key and Admin Password.", false);
+        return;
+      }
+      fetch("/api/admin/verify", { headers: { "x-admin-key": key, "x-admin-password": pass } })
+        .then(async res => {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+          localStorage.setItem("gh_admin_key", key);
+          localStorage.setItem("gh_admin_password", pass);
+          adminKeyInput.value = key;
+          document.getElementById("adminLock").style.display = "none";
+          loadConfig();
+          loadCommunityPosts();
+        })
+        .catch(err => showFeedback(fb, `❌ ${err.message}`, false));
+    }
+
+    function showFeedback(el, msg, ok) {
+      el.className = "feedback show " + (ok ? "ok" : "err");
+      el.innerText = msg;
+    }
+
+    function renderShorteners(list) {
+      const wrap = document.getElementById("shortenersList");
+      wrap.innerHTML = "";
+      (list || []).forEach((s, i) => {
+        const row = document.createElement("div");
+        row.className = "shortener-row";
+        row.innerHTML = `
+          <div class="field-group">
+            <label>ID</label>
+            <input type="text" class="sh-id" value="${escapeHtml(s.id || "")}" placeholder="short1" />
+          </div>
+          <div class="field-group">
+            <label>Name</label>
+            <input type="text" class="sh-name" value="${escapeHtml(s.name || "")}" placeholder="Short.io" />
+          </div>
+          <div class="field-group">
+            <label>Base Redirect URL</label>
+            <input type="url" class="sh-url" value="${escapeHtml(s.base_redirect_url || "")}" placeholder="https://example.com/go" />
+          </div>
+          <button type="button" class="btn-danger" onclick="this.closest('.shortener-row').remove()">✕ Remove</button>
+        `;
+        wrap.appendChild(row);
+      });
+      if (!(list || []).length) {
+        wrap.innerHTML = '<div class="empty-note" style="border:1px dashed var(--border-subtle); border-radius:14px;">No shorteners configured yet — click “Add Shortener”.</div>';
+      }
+    }
+
+    function addShortenerRow() {
+      const wrap = document.getElementById("shortenersList");
+      const empty = wrap.querySelector(".empty-note");
+      if (empty) wrap.innerHTML = "";
+      const row = document.createElement("div");
+      row.className = "shortener-row";
+      row.innerHTML = `
+        <div class="field-group">
+          <label>ID</label>
+          <input type="text" class="sh-id" placeholder="short1" />
+        </div>
+        <div class="field-group">
+          <label>Name</label>
+          <input type="text" class="sh-name" placeholder="Short.io" />
+        </div>
+        <div class="field-group">
+          <label>Base Redirect URL</label>
+          <input type="url" class="sh-url" placeholder="https://example.com/go" />
+        </div>
+        <button type="button" class="btn-danger" onclick="this.closest('.shortener-row').remove()">✕ Remove</button>
+      `;
+      wrap.appendChild(row);
+    }
+
+    function collectShorteners() {
+      return Array.from(document.querySelectorAll(".shortener-row")).map(row => ({
+        id: row.querySelector(".sh-id").value.trim(),
+        name: row.querySelector(".sh-name").value.trim(),
+        base_redirect_url: row.querySelector(".sh-url").value.trim(),
+      })).filter(s => s.id || s.name || s.base_redirect_url);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function loadConfig() {
+      const fb = document.getElementById("configFeedback");
+      if (!adminKeyInput.value.trim()) {
+        showFeedback(fb, "⚠️ Enter the Admin Secret Key first.", false);
+        return;
+      }
+      fetch("/api/admin/config", { headers: adminHeaders() })
+        .then(async res => {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+          applyConfig(data);
+          showFeedback(fb, "✅ Config loaded.", true);
+        })
+        .catch(err => showFeedback(fb, `❌ ${err.message}`, false));
+    }
+
+    function applyConfig(cfg) {
+      document.getElementById("logoUrl").value = cfg.logo_url || "/logo.jpg";
+      document.getElementById("telegramUrl").value = cfg.telegram_url || "";
+      document.getElementById("whatsappUrl").value = cfg.whatsapp_url || "";
+      document.getElementById("developerUrl").value = cfg.developer_url || "";
+      document.getElementById("activeShortenerId").value = cfg.active_shortener_id || "";
+      document.getElementById("sessionTtl").value = cfg.session_ttl_seconds ?? 300;
+      document.getElementById("minWait").value = cfg.min_wait_seconds ?? 5;
+      renderShorteners(cfg.shorteners || []);
+      if (cfg.logo_url) document.getElementById("adminLogo").src = cfg.logo_url;
+    }
+
+    function saveConfig() {
+      const fb = document.getElementById("configFeedback");
+      if (!adminKeyInput.value.trim()) {
+        showFeedback(fb, "⚠️ Enter the Admin Secret Key first.", false);
+        return;
+      }
+      const payload = {
+        logo_url: document.getElementById("logoUrl").value.trim(),
+        telegram_url: document.getElementById("telegramUrl").value.trim(),
+        whatsapp_url: document.getElementById("whatsappUrl").value.trim(),
+        developer_url: document.getElementById("developerUrl").value.trim(),
+        active_shortener_id: document.getElementById("activeShortenerId").value.trim(),
+        session_ttl_seconds: parseInt(document.getElementById("sessionTtl").value, 10) || 0,
+        min_wait_seconds: parseInt(document.getElementById("minWait").value, 10) || 0,
+        shorteners: collectShorteners(),
+      };
+      fetch("/api/admin/config", {
+        method: "PUT",
+        headers: adminHeaders(),
+        body: JSON.stringify(payload),
+      })
+        .then(async res => {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+          showFeedback(fb, "✅ Config saved successfully.", true);
+        })
+        .catch(err => showFeedback(fb, `❌ ${err.message}`, false));
+    }
+
+    function loadTokens() {
+      const fb = document.getElementById("tokensFeedback");
+      const tbody = document.getElementById("tokensBody");
+      if (!adminKeyInput.value.trim()) {
+        showFeedback(fb, "⚠️ Enter the Admin Secret Key first.", false);
+        return;
+      }
+      const batch = document.getElementById("batchFilter").value.trim();
+      const url = "/api/admin/tokens" + (batch ? `?batch_name=${encodeURIComponent(batch)}` : "");
+      fetch(url, { headers: adminHeaders() })
+        .then(async res => {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+          const tokens = data.tokens || [];
+          if (!tokens.length) {
+            tbody.innerHTML = '<tr><td colspan="6" class="empty-note">No tokens found.</td></tr>';
+          } else {
+            tbody.innerHTML = tokens.map(t => `
+              <tr>
+                <td class="mono">${escapeHtml(t.id)}</td>
+                <td>${escapeHtml(t.batch_name)}</td>
+                <td>${escapeHtml(t.platform_slug)}</td>
+                <td class="mono">${escapeHtml(t.token_preview)}</td>
+                <td><span class="status-pill">${escapeHtml(t.status)}</span></td>
+                <td>${t.remaining_sec === null || t.remaining_sec === undefined ? "—" : t.remaining_sec}</td>
+              </tr>
+            `).join("");
+          }
+          showFeedback(fb, `✅ Loaded ${tokens.length} token(s).`, true);
+        })
+        .catch(err => {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-note">Failed to load tokens.</td></tr>';
+          showFeedback(fb, `❌ ${err.message}`, false);
+        });
+    }
+
+    function annFeedTime(iso) {
+      const d = new Date(iso);
+      if (isNaN(d)) return "";
+      const diff = Date.now() - d.getTime();
+      const h = Math.floor(diff / 3600000);
+      if (h < 1) return "Just now";
+      if (h < 24) return h + "h ago";
+      return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+    }
+
+    function uploadCommunityImage(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (!adminKeyInput.value.trim()) {
+        alert("Enter the Admin Secret Key first.");
+        input.value = "";
+        return;
+      }
+      const fd = new FormData();
+      fd.append("file", file);
+      fetch("/api/admin/upload-banner", {
+        method: "POST",
+        headers: adminAuthHeaders(),
+        body: fd,
+      })
+        .then(async res => {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+          document.getElementById("cpImageUrl").value = data.url;
+        })
+        .catch(err => alert(`Upload failed: ${err.message}`))
+        .finally(() => { input.value = ""; });
+    }
+
+    function loadCommunityPosts() {
+      const list = document.getElementById("commPostList");
+      fetch("/api/community")
+        .then(res => (res.ok ? res.json() : null))
+        .then(data => {
+          const items = (data && data.posts) || [];
+          if (!items.length) {
+            list.innerHTML = '<div class="empty-note" style="border:1px dashed var(--border-subtle); border-radius:14px;">No community posts yet.</div>';
+            return;
+          }
+          list.innerHTML = items.slice(0, 30).map(p => `
+            <div class="ann-admin-item">
+              ${p.image_url ? `<img src="${escapeHtml(p.image_url)}" alt="" style="width:56px; height:56px; object-fit:cover; border-radius:10px; border:1px solid var(--border-subtle); flex-shrink:0;" />` : `<div class="ann-ico">👥</div>`}
+              <div class="ann-info">
+                <div class="ann-title">${escapeHtml(p.label || "Community Post")}</div>
+                <div class="ann-msg mono">${escapeHtml(p.link_url || "")}</div>
+                <div class="ann-meta">${annFeedTime(p.created_at)} • ${escapeHtml(p.id || "")}</div>
+              </div>
+              <button type="button" class="btn-danger" onclick="deleteCommunityPost('${escapeHtml(p.id || "")}')">🗑 Delete</button>
+            </div>`).join("");
+        })
+        .catch(() => {
+          list.innerHTML = '<div class="empty-note" style="border:1px dashed var(--border-subtle); border-radius:14px;">Failed to load posts.</div>';
+        });
+    }
+
+    function deleteCommunityPost(id) {
+      if (!id) return;
+      if (!adminKeyInput.value.trim()) {
+        alert("Enter the Admin Secret Key first.");
+        return;
+      }
+      if (!confirm("Delete this community post?")) return;
+      fetch(`/api/community/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: adminAuthHeaders(),
+      })
+        .then(async res => {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+          loadCommunityPosts();
+        })
+        .catch(err => alert(`Delete failed: ${err.message}`));
+    }
+
+    function postCommunityItem() {
+      const fb = document.getElementById("cpFeedback");
+      const payload = {
+        label: document.getElementById("cpLabel").value.trim(),
+        image_url: document.getElementById("cpImageUrl").value.trim(),
+        link_url: document.getElementById("cpLink").value.trim(),
+      };
+      if (!payload.label && !payload.image_url && !payload.link_url) {
+        showFeedback(fb, "⚠️ Provide a label, image or link.", false);
+        return;
+      }
+      if (!adminKeyInput.value.trim()) {
+        showFeedback(fb, "⚠️ Enter the Admin Secret Key first.", false);
+        return;
+      }
+      fetch("/api/community", {
+        method: "POST",
+        headers: adminHeaders(),
+        body: JSON.stringify(payload),
+      })
+        .then(async res => {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+          document.getElementById("cpLabel").value = "";
+          document.getElementById("cpLink").value = "";
+          document.getElementById("cpImageUrl").value = "";
+          showFeedback(fb, "✅ Community post published.", true);
+          loadCommunityPosts();
+        })
+        .catch(err => showFeedback(fb, `❌ ${err.message}`, false));
+    }
+
+    if (adminKeyInput.value.trim() && localStorage.getItem("gh_admin_password")) {
+      unlockAdmin();
+    }
+    loadCommunityPosts();
+    renderShorteners([]);
+  </script>
+</body>
+</html>

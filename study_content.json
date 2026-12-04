@@ -1,0 +1,102 @@
+{
+  "batches": [
+    {
+      "id": "batch-1",
+      "name": "Physics Wallah JEE Main 2026",
+      "tag": "CLASS 12TH • JEE",
+      "subjects": "Physics, Chemistry, Maths",
+      "lecturesCount": "180+ Lectures"
+    },
+    {
+      "id": "batch-2",
+      "name": "Next Toppers NEET Crash Course",
+      "tag": "CLASS 12TH • NEET",
+      "subjects": "Biology, Chemistry, Physics",
+      "lecturesCount": "150+ Lectures"
+    }
+  ],
+  "offerings": {
+    "batch-1": [
+      {"id": "all-classes", "name": "All Classes", "description": "Complete course materials", "icon": "📚"},
+      {"id": "all-tests", "name": "All Tests", "description": "Practice tests & mocks", "icon": "📝"},
+      {"id": "khazana", "name": "Khazana", "description": "Premium content", "icon": "💎"}
+    ],
+    "batch-2": [
+      {"id": "all-classes", "name": "All Classes", "description": "Complete course materials", "icon": "📚"},
+      {"id": "all-tests", "name": "All Tests", "description": "Practice tests & mocks", "icon": "📝"},
+      {"id": "khazana", "name": "Khazana", "description": "Premium content", "icon": "💎"}
+    ]
+  },
+  "weekly_schedules": {
+    "batch-1": [
+      {"day": "Monday", "time": "10:00 AM", "subject": "Physics", "topic": "Kinematics"},
+      {"day": "Tuesday", "time": "2:00 PM", "subject": "Chemistry", "topic": "Atomic Structure"},
+      {"day": "Wednesday", "time": "10:00 AM", "subject": "Maths", "topic": "Calculus"},
+      {"day": "Thursday", "time": "2:00 PM", "subject": "Physics", "topic": "Dynamics"},
+      {"day": "Friday", "time": "10:00 AM", "subject": "Chemistry", "topic": "Chemical Bonding"},
+      {"day": "Saturday", "time": "2:00 PM", "subject": "Maths", "topic": "Trigonometry"},
+      {"day": "Sunday", "time": "10:00 AM", "subject": "Physics", "topic": "Waves"}
+    ],
+    "batch-2": [
+      {"day": "Monday", "time": "11:00 AM", "subject": "Biology", "topic": "Cell Biology"},
+      {"day": "Tuesday", "time": "3:00 PM", "subject": "Chemistry", "topic": "Organic Chemistry"},
+      {"day": "Wednesday", "time": "11:00 AM", "subject": "Physics", "topic": "Electromagnetism"},
+      {"day": "Thursday", "time": "3:00 PM", "subject": "Biology", "topic": "Genetics"},
+      {"day": "Friday", "time": "11:00 AM", "subject": "Chemistry", "topic": "Physical Chemistry"},
+      {"day": "Saturday", "time": "3:00 PM", "subject": "Biology", "topic": "Human Physiology"},
+      {"day": "Sunday", "time": "11:00 AM", "subject": "Physics", "topic": "Modern Physics"}
+    ]
+  },
+  "subjects": {
+    "batch-1": [
+      {"id": "sub-1", "name": "Physics", "code": "PHY", "icon": "⚛️", "lectures": "45 Lectures", "chapters": "12 Chapters", "teacher": "Dr. Rajesh Kumar"},
+      {"id": "sub-2", "name": "Chemistry", "code": "CHE", "icon": "🧪", "lectures": "40 Lectures", "chapters": "10 Chapters", "teacher": "Dr. Priya Sharma"},
+      {"id": "sub-3", "name": "Maths", "code": "MTH", "icon": "📐", "lectures": "50 Lectures", "chapters": "15 Chapters", "teacher": "Prof. Amit Verma"},
+      {"id": "sub-4", "name": "Biology", "code": "BIO", "icon": "🧬", "lectures": "45 Lectures", "chapters": "12 Chapters", "teacher": "Dr. Neha Gupta"}
+    ],
+    "batch-2": [
+      {"id": "sub-5", "name": "Biology", "code": "BIO", "icon": "🧬", "lectures": "50 Lectures", "chapters": "15 Chapters", "teacher": "Dr. Sneha Patel"},
+      {"id": "sub-6", "name": "Chemistry", "code": "CHE", "icon": "🧪", "lectures": "45 Lectures", "chapters": "12 Chapters", "teacher": "Dr. Vikram Singh"},
+      {"id": "sub-7", "name": "Physics", "code": "PHY", "icon": "⚛️", "lectures": "55 Lectures", "chapters": "14 Chapters", "teacher": "Dr. Ankit Yadav"}
+    ]
+  },
+  "chapters": {
+    "sub-1": [
+      {"id": "ch-1", "name": "Kinematics", "lectures": "5/8", "dpp": "2/4", "chapter": "CH - 01"},
+      {"id": "ch-2", "name": "Laws of Motion", "lectures": "4/7", "dpp": "1/3", "chapter": "CH - 02"},
+      {"id": "ch-3", "name": "Work, Energy & Power", "lectures": "3/6", "dpp": "0/2", "chapter": "CH - 03"},
+      {"id": "ch-4", "name": "Rotational Motion", "lectures": "0/5", "dpp": "0/3", "chapter": "CH - 04"}
+    ],
+    "sub-2": [
+      {"id": "ch-5", "name": "Atomic Structure", "lectures": "6/8", "dpp": "3/4", "chapter": "CH - 05"},
+      {"id": "ch-6", "name": "Chemical Bonding", "lectures": "4/7", "dpp": "1/3", "chapter": "CH - 06"},
+      {"id": "ch-7", "name": "Thermodynamics", "lectures": "2/6", "dpp": "0/2", "chapter": "CH - 07"},
+      {"id": "ch-8", "name": "Equilibrium", "lectures": "0/5", "dpp": "0/3", "chapter": "CH - 08"}
+    ],
+    "sub-3": [
+      {"id": "ch-9", "name": "Calculus", "lectures": "7/9", "dpp": "3/5", "chapter": "CH - 09"},
+      {"id": "ch-10", "name": "Trigonometry", "lectures": "5/8", "dpp": "2/4", "chapter": "CH - 10"},
+      {"id": "ch-11", "name": "Coordinate Geometry", "lectures": "3/7", "dpp": "1/3", "chapter": "CH - 11"},
+      {"id": "ch-12", "name": "Probability", "lectures": "0/6", "dpp": "0/2", "chapter": "CH - 12"}
+    ]
+  },
+  "lectures": {
+    "ch-1": [
+      {"id": "lec-1", "name": "Lecture 1: Kinematics Overview", "type": "lecture", "date": "Dec 10", "duration": "45 min", "videoSrc": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4", "notes": "https://example.com/notes/lec1.pdf", "dpp": "https://example.com/dpp/lec1.pdf"},
+      {"id": "lec-2", "name": "Lecture 2: Motion in 1D", "type": "lecture", "date": "Dec 12", "duration": "60 min", "videoSrc": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4", "notes": "https://example.com/notes/lec2.pdf", "dpp": "https://example.com/dpp/lec2.pdf"},
+      {"id": "lec-3", "name": "DPP 1: Kinematics Problems", "type": "dpp", "date": "Dec 14", "duration": "20 pages", "videoSrc": "", "notes": "https://example.com/dpp/lec3.pdf", "dpp": "https://example.com/dpp/lec3.pdf"},
+      {"id": "lec-4", "name": "Notes: Kinematics Summary", "type": "notes", "date": "Dec 15", "duration": "15 pages", "videoSrc": "", "notes": "https://example.com/notes/lec4.pdf", "dpp": ""},
+      {"id": "lec-5", "name": "DPP PDF: Chapter 1", "type": "dpp-pdf", "date": "Dec 16", "duration": "PDF", "videoSrc": "", "notes": "https://example.com/dpp-pdf/ch1.pdf", "dpp": ""},
+      {"id": "lec-6", "name": "DPP Video: Solutions", "type": "dpp-video", "date": "Dec 17", "duration": "30 min", "videoSrc": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4", "notes": "", "dpp": ""}
+    ],
+    "ch-5": [
+      {"id": "lec-7", "name": "Lecture 1: Atomic Structure Basics", "type": "lecture", "date": "Dec 18", "duration": "50 min", "videoSrc": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4", "notes": "https://example.com/notes/lec7.pdf", "dpp": "https://example.com/dpp/lec7.pdf"},
+      {"id": "lec-8", "name": "Lecture 2: Quantum Numbers", "type": "lecture", "date": "Dec 20", "duration": "55 min", "videoSrc": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4", "notes": "https://example.com/notes/lec8.pdf", "dpp": "https://example.com/dpp/lec8.pdf"},
+      {"id": "lec-9", "name": "DPP 1: Atomic Structure", "type": "dpp", "date": "Dec 22", "duration": "25 pages", "videoSrc": "", "notes": "https://example.com/dpp/lec9.pdf", "dpp": "https://example.com/dpp/lec9.pdf"}
+    ],
+    "ch-9": [
+      {"id": "lec-10", "name": "Lecture 1: Limits & Continuity", "type": "lecture", "date": "Dec 23", "duration": "48 min", "videoSrc": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4", "notes": "https://example.com/notes/lec10.pdf", "dpp": "https://example.com/dpp/lec10.pdf"},
+      {"id": "lec-11", "name": "Lecture 2: Differentiation", "type": "lecture", "date": "Dec 25", "duration": "52 min", "videoSrc": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4", "notes": "https://example.com/notes/lec11.pdf", "dpp": "https://example.com/dpp/lec11.pdf"}
+    ]
+  }
+}

@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Community | Genius Hub ⚡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #0b0708;
+      --bg-card: rgba(24, 14, 16, 0.88);
+      --bg-field: #0d0708;
+      --border-subtle: rgba(250, 204, 21, 0.2);
+      --red-main: #e11d48;
+      --yellow-main: #facc15;
+      --yellow-warm: #f59e0b;
+      --text-primary: #fffdf7;
+      --text-muted: #c4b3b6;
+      --grid-line: rgba(250, 204, 21, 0.09);
+      --glow-a: rgba(225, 29, 72, 0.12);
+      --glow-b: rgba(250, 204, 21, 0.04);
+      --glow-c: rgba(11, 7, 8, 0.12);
+      --unread: #facc15;
+    }
+
+    body.light-mode {
+      --bg-dark: #ffffff;
+      --bg-card: rgba(255, 251, 238, 0.96);
+      --bg-field: #fffbeb;
+      --border-subtle: rgba(180, 83, 9, 0.22);
+      --text-primary: #1a090c;
+      --text-muted: #574145;
+      --grid-line: rgba(185, 28, 28, 0.09);
+      --glow-a: rgba(250, 204, 21, 0.14);
+      --glow-b: rgba(225, 29, 72, 0.05);
+      --glow-c: rgba(255, 255, 255, 0.7);
+      --unread: #e11d48;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .bg-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(var(--grid-line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+
+    .bg-glow {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 10%, var(--glow-a), transparent 45%),
+        radial-gradient(circle at 85% 20%, var(--glow-b), transparent 40%),
+        radial-gradient(circle at 50% 100%, var(--glow-c), transparent 50%);
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 22px 18px 80px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 2px solid var(--border-subtle);
+      background: var(--bg-card);
+    }
+
+    .brand-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-title span { color: var(--yellow-main); }
+    body.light-mode .brand-title span { color: var(--red-main); }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+    .btn-theme-toggle, .btn-back {
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      text-decoration: none;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .btn-theme-toggle:hover, .btn-back:hover { transform: translateY(-2px); border-color: var(--red-main); }
+
+    /* Scam warning — single prominent line */
+    .scam-warning {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(225, 29, 72, 0.2), rgba(250, 204, 21, 0.16));
+      border: 1px solid var(--border-subtle);
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .scam-warning .warn-icon { font-size: 1.15rem; }
+    .scam-warning strong { color: var(--yellow-main); }
+    body.light-mode .scam-warning strong { color: var(--red-main); }
+
+    /* Announcement strip */
+    .announce-strip {
+      margin-bottom: 22px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: linear-gradient(90deg, rgba(225, 29, 72, 0.18), rgba(250, 204, 21, 0.14));
+      border: 1px solid var(--border-subtle);
+      font-size: 0.87rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .announce-strip strong { color: var(--yellow-main); }
+    body.light-mode .announce-strip strong { color: var(--red-main); }
+
+    /* Channel quick links */
+    .channel-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+
+    .channel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .channel-chip:hover { transform: translateY(-2px); border-color: var(--red-main); }
+    .channel-chip.tg { color: #7dd3fc; }
+    .channel-chip.wa { color: #4ade80; }
+    .channel-chip.dev { color: var(--yellow-main); }
+    body.light-mode .channel-chip.dev { color: #b45309; }
+
+    /* Community post cards */
+    .posts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 30px;
+    }
+
+    .post-card {
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .post-card:hover { transform: translateY(-2px); border-color: rgba(225, 29, 72, 0.45); }
+
+    .post-card img {
+      width: 100%;
+      height: 130px;
+      object-fit: cover;
+      display: block;
+      background: rgba(225, 29, 72, 0.08);
+    }
+
+    .post-card .post-body { padding: 12px 14px 14px; }
+
+    .post-card .post-label {
+      font-size: 0.88rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .post-card .post-link {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    .post-card .post-time {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-weight: 600;
+    }
+
+    /* Feed */
+    .feed-section { margin-bottom: 30px; }
+
+    .feed-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      padding-left: 4px;
+    }
+
+    .feed-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .msg-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .msg-row:hover { transform: translateY(-1px); border-color: rgba(225, 29, 72, 0.45); }
+
+    .msg-icon {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.2), rgba(250, 204, 21, 0.16));
+      border: 1px solid var(--border-subtle);
+    }
+
+    .unread-dot {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--unread);
+      border: 2px solid var(--bg-dark);
+    }
+
+    body.light-mode .unread-dot { border-color: #ffffff; }
+
+    .msg-body { flex: 1; min-width: 0; }
+
+    .msg-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .msg-tag {
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(225, 29, 72, 0.16);
+      color: var(--red-main);
+      border: 1px solid rgba(225, 29, 72, 0.3);
+    }
+
+    body.light-mode .msg-tag { color: #be123c; }
+
+    .msg-text {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .msg-time {
+      flex-shrink: 0;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-field);
+      border: 1px solid var(--border-subtle);
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .feed-empty {
+      padding: 22px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border: 1px dashed var(--border-subtle);
+      border-radius: 16px;
+    }
+
+    footer {
+      text-align: center;
+      padding-top: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    footer strong { color: var(--yellow-main); }
+    body.light-mode footer strong { color: var(--red-main); }
+
+    @media (max-width: 560px) {
+      .msg-row { padding: 12px; gap: 11px; }
+      .msg-icon { width: 40px; height: 40px; font-size: 1.05rem; }
+      .msg-time { font-size: 0.68rem; padding: 4px 9px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <div class="bg-grid"></div>
+
+  <div class="page">
+    <div class="topbar">
+      <a href="/" class="brand">
+        <img class="brand-logo" id="siteLogo" src="/logo.jpg" alt="Genius Hub Logo" onerror="this.style.display='none';" />
+        <div>
+          <div class="brand-title">GENIUS HUB<span>™</span> ⚡</div>
+          <div class="brand-sub">Community</div>
+        </div>
+      </a>
+      <div class="topbar-actions">
+        <a href="/" class="btn-back">← Home</a>
+        <button class="btn-theme-toggle" id="themeToggleBtn" onclick="toggleThemeMode()">☀️ White Mode</button>
+      </div>
+    </div>
+
+    <div class="announce-strip hidden" id="announceStrip"><span id="announceText"></span></div>
+
+    <div class="scam-warning">
+      <span class="warn-icon">⚠️</span>
+      <span>Be aware scammers — <strong>Genius Hub is 100% free</strong>. Never pay anyone for keys or batches.</span>
+    </div>
+
+    <div class="channel-links">
+      <a id="tgLink" href="https://t.me/genius_hub_official_01" target="_blank" rel="noopener" class="channel-chip tg">✈️ Telegram</a>
+      <a id="waLink" href="https://whatsapp.com/channel/0029Vb6US0KGzzKZNTxQBW1f" target="_blank" rel="noopener" class="channel-chip wa">💬 WhatsApp</a>
+      <a id="devLink" href="#" target="_blank" rel="noopener" class="channel-chip dev hidden">👨‍💻 Contact Developer</a>
+    </div>
+
+    <div id="postsSection" class="hidden">
+      <div class="feed-label">Community Posts</div>
+      <div class="posts-grid" id="postsGrid"></div>
+    </div>
+
+    <section class="feed-section" id="todaySection">
+      <div class="feed-label">Today</div>
+      <div class="feed-list" id="todayFeed"></div>
+    </section>
+
+    <section class="feed-section" id="olderSection">
+      <div class="feed-label">Older</div>
+      <div class="feed-list" id="olderFeed"></div>
+    </section>
+
+    <footer>
+      Made with ❤️ by <strong>Genius Hub</strong> | Right to Education to All
+    </footer>
+  </div>
+
+  <script>
+    function applyTheme(mode) {
+      const isLight = mode === "light";
+      document.body.classList.toggle("light-mode", isLight);
+      document.getElementById("themeToggleBtn").innerText = isLight ? "🌙 Normal Mode" : "☀️ White Mode";
+      localStorage.setItem("gh_theme_mode", isLight ? "light" : "dark");
+    }
+
+    function toggleThemeMode() {
+      const next = document.body.classList.contains("light-mode") ? "dark" : "light";
+      applyTheme(next);
+    }
+
+    applyTheme(localStorage.getItem("gh_theme_mode") || "dark");
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function feedTimeLabel(iso) {
+      const d = new Date(iso);
+      if (isNaN(d)) return "";
+      const diff = Date.now() - d.getTime();
+      const h = Math.floor(diff / 3600000);
+      if (h < 1) return "Just now";
+      if (h < 24) return h + "h";
+      return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short" });
+    }
+
+    function isRecent(iso) {
+      const d = new Date(iso);
+      return !isNaN(d) && (Date.now() - d.getTime()) < 24 * 3600000;
+    }
+
+    function renderFeed(feed) {
+      const renderList = (items) => items.length
+        ? items.map(m => `
+          <div class="msg-row">
+            <div class="msg-icon">
+              ${escapeHtml(m.icon || "📢")}
+              ${m.unread ? '<span class="unread-dot"></span>' : ""}
+            </div>
+            <div class="msg-body">
+              <div class="msg-title">
+                ${escapeHtml(m.title || "Update")}
+                ${m.tag ? `<span class="msg-tag">${escapeHtml(m.tag)}</span>` : ""}
+              </div>
+              <div class="msg-text">${escapeHtml(m.text || m.body || "")}</div>
+            </div>
+            <div class="msg-time">${escapeHtml(m.time || m.date || "")}</div>
+          </div>`).join("")
+        : '<div class="feed-empty">No updates yet.</div>';
+
+      document.getElementById("todayFeed").innerHTML = renderList(feed.today || []);
+      document.getElementById("olderFeed").innerHTML = renderList(feed.older || []);
+    }
+
+    function applyAnnouncements(data) {
+      const list = (data && data.announcements) || [];
+      if (!list.length) {
+        renderFeed({ today: [], older: [] });
+        return;
+      }
+      const feed = { today: [], older: [] };
+      list.forEach(a => {
+        const row = {
+          icon: a.icon || "📢",
+          title: a.title || "Update",
+          tag: "",
+          text: a.message || "",
+          time: feedTimeLabel(a.created_at),
+          unread: isRecent(a.created_at)
+        };
+        (String(a.section || "today").toLowerCase() === "older" ? feed.older : feed.today).push(row);
+      });
+      renderFeed(feed);
+    }
+
+    function renderCommunityPosts(data) {
+      const posts = (data && data.posts) || [];
+      const section = document.getElementById("postsSection");
+      const grid = document.getElementById("postsGrid");
+      if (!posts.length) {
+        section.classList.add("hidden");
+        grid.innerHTML = "";
+        return;
+      }
+      section.classList.remove("hidden");
+      grid.innerHTML = posts.map(p => {
+        const href = p.link_url || "#";
+        const external = /^https?:\/\//i.test(href);
+        const target = external ? ' target="_blank" rel="noopener"' : "";
+        return `
+          <a class="post-card" href="${escapeHtml(href)}"${target}>
+            ${p.image_url ? `<img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.label || "Post")}" loading="lazy" />` : ""}
+            <div class="post-body">
+              <div class="post-label">${escapeHtml(p.label || "Community Update")}</div>
+              ${p.link_url ? `<div class="post-link">${escapeHtml(p.link_url)}</div>` : ""}
+              <div class="post-time">${escapeHtml(feedTimeLabel(p.created_at))}</div>
+            </div>
+          </a>`;
+      }).join("");
+    }
+
+    fetch("/api/announcements")
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => { if (data) applyAnnouncements(data); })
+      .catch(() => {});
+
+    fetch("/api/community")
+      .then(res => (res.ok ? res.json() : null))
+      .then(data => { if (data) renderCommunityPosts(data); })
+      .catch(() => {});
+
+    fetch("/api/config")
+      .then(res => (res.ok ? res.json() : null))
+      .then(cfg => {
+        if (!cfg) return;
+        if (cfg.logo_url) document.getElementById("siteLogo").src = cfg.logo_url;
+        if (cfg.whatsapp_url) document.getElementById("waLink").href = cfg.whatsapp_url;
+        if (cfg.telegram_url) document.getElementById("tgLink").href = cfg.telegram_url;
+        if (cfg.developer_url) {
+          const dev = document.getElementById("devLink");
+          dev.href = cfg.developer_url;
+          dev.classList.remove("hidden");
+        }
+        if (cfg.announcement_active && cfg.announcement_text) {
+          document.getElementById("announceText").innerHTML = `<strong>Announcement:</strong> ${escapeHtml(cfg.announcement_text)}`;
+          document.getElementById("announceStrip").classList.remove("hidden");
+        }
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
